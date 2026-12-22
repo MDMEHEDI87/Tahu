@@ -1,0 +1,6 @@
+{
+  "name": "A Letter",
+  "description": "An old-school candlelit romantic proposal letter for Israt Jahan Tanha from Mehedi Hasan, with English and Bangla modes, soft piano and strings music, 3D page turns, and touch petal effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

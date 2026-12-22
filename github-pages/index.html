@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#302018" />
+  <meta name="description" content="A personal candlelit romantic letter for Israt Jahan Tanha from Mehedi Hasan." />
+  <title>A Letter for You — Israt Jahan Tanha</title>
+  <link rel="icon" type="image/jpeg" href="./assets/wax_seal.jpg" />
+  <link rel="stylesheet" href="./styles/theme.css" />
+</head>
+<body class="lang-en">
+  <!-- Full-viewport desktop wood ambiance wrapper (mobile fills 100%) -->
+  <div class="stage-backdrop" aria-hidden="true"></div>
+
+  <!-- Centered mobile-first portrait frame -->
+  <div id="app-shell" class="app-shell" data-scene="desk">
+    <!-- Persistent atmospheric backgrounds -->
+    <div class="ambient-bg bg-desk active" data-zone="bg" aria-hidden="true"></div>
+    <div class="ambient-bg bg-proposal" data-zone="bg" aria-hidden="true"></div>
+    <div class="candle-flicker" aria-hidden="true"></div>
+    <div class="light-rays" aria-hidden="true"></div>
+
+    <!-- Ambient & interactive touch particle canvas (non-blocking) -->
+    <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- Persistent compact header (visible on chapters, outcome, and subtly on desk) -->
+    <header id="top-bar" class="top-bar">
+      <div class="lang-switcher" role="group" aria-label="Language selector">
+        <button
+          id="btn-lang-en"
+          class="lang-btn active"
+          type="button"
+          data-lang="en"
+          aria-pressed="true"
+        >English</button>
+        <span class="lang-divider" aria-hidden="true">|</span>
+        <button
+          id="btn-lang-bn"
+          class="lang-btn"
+          type="button"
+          data-lang="bn"
+          aria-pressed="false"
+        >বাংলা</button>
+      </div>
+
+      <div class="audio-controls" role="group" aria-label="Music controls">
+        <button
+          id="btn-audio-play"
+          class="icon-pill"
+          type="button"
+          aria-label="Play music"
+          title="Play music"
+        >
+          <span class="audio-bars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <svg class="icon-svg icon-play" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor" />
+          </svg>
+          <svg class="icon-svg icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+            <rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-audio-mute"
+          class="icon-pill"
+          type="button"
+          aria-label="Mute music"
+          title="Mute music"
+        >
+          <svg class="icon-svg icon-vol-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 9.5h3.8L13 5.5v13l-4.7-4H4.5v-5z" fill="currentColor" />
+            <path d="M16.2 8.7a4.7 4.7 0 0 1 0 6.6M18.8 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-svg icon-vol-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 9.5h3.8L13 5.5v13l-4.7-4H4.5v-5z" fill="currentColor" />
+            <path d="M16.2 9.2l4.8 5.6M21 9.2l-4.8 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- SCENE 1: OPENING DESK SCENE & INTERACTIVE WAX-SEALED ENVELOPE    -->
+    <!-- ================================================================ -->
+    <main id="scene-desk" class="scene scene-desk active" data-zone="bg">
+      <div class="desk-heading">
+        <p id="desk-eyebrow" class="desk-eyebrow"></p>
+        <p id="desk-hint" class="desk-hint"></p>
+      </div>
+
+      <div class="envelope-stage">
+        <button
+          id="envelope-trigger"
+          class="envelope-wrapper"
+          type="button"
+          aria-label="Open your letter"
+        >
+          <!-- Envelope back -->
+          <span class="env-shadow" aria-hidden="true"></span>
+          <span class="env-back" aria-hidden="true"></span>
+
+          <!-- Folded letter sliding out of envelope -->
+          <span class="env-letter" aria-hidden="true">
+            <span class="env-letter-inner">
+              <span class="env-letter-crest">✦</span>
+              <span id="env-letter-salutation" class="env-letter-salutation"></span>
+              <span class="env-letter-line"></span>
+              <span class="env-letter-line short"></span>
+              <span class="env-letter-line"></span>
+            </span>
+          </span>
+
+          <!-- Envelope front pocket flaps -->
+          <span class="env-pocket-left" aria-hidden="true"></span>
+          <span class="env-pocket-right" aria-hidden="true"></span>
+          <span class="env-pocket-bottom" aria-hidden="true"></span>
+
+          <!-- Recipient calligraphy on envelope front -->
+          <span class="env-address">
+            <span id="env-to-label" class="env-to-label"></span>
+            <span id="env-recipient" class="env-recipient"></span>
+          </span>
+
+          <!-- Top triangular flap with 3D fold -->
+          <span class="env-flap" aria-hidden="true">
+            <span class="env-flap-outer"></span>
+            <span class="env-flap-inner"></span>
+          </span>
+
+          <!-- Realistic wax seal that cracks on tap -->
+          <span class="wax-seal" aria-hidden="true">
+            <span class="wax-seal-half wax-seal-left">
+              <img src="./assets/wax_seal.jpg" alt="" />
+            </span>
+            <span class="wax-seal-half wax-seal-right">
+              <img src="./assets/wax_seal.jpg" alt="" />
+            </span>
+            <span class="wax-crack-flash"></span>
+          </span>
+        </button>
+
+        <!-- Paper unfolding veil overlay transitioning to Chapter 1 -->
+        <div id="unfold-sheet" class="unfold-sheet" aria-hidden="true">
+          <div class="unfold-panel unfold-top"></div>
+          <div class="unfold-panel unfold-bottom"></div>
+        </div>
+      </div>
+
+      <div class="desk-actions">
+        <button id="btn-open-letter" class="btn-primary-wax" type="button">
+          <span class="btn-ornament" aria-hidden="true">✦</span>
+          <span id="btn-open-label"></span>
+          <span class="btn-ornament" aria-hidden="true">✦</span>
+        </button>
+        <p id="desk-from" class="desk-from"></p>
+      </div>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- SCENE 2: MULTI-PAGE BOOK READER (CHAPTERS 1 – 5)                 -->
+    <!-- ================================================================ -->
+    <section id="scene-reading" class="scene scene-reading" aria-label="Letter chapters">
+      <div class="book-stage">
+        <div id="page-frame" class="page-frame" data-zone="paper">
+          <!-- Pressed floral accents blended softly over parchment corners -->
+          <img
+            src="./assets/floral_cluster.jpg"
+            alt=""
+            class="floral-corner floral-tr"
+            data-zone="floral"
+            aria-hidden="true"
+          />
+          <img
+            src="./assets/floral_cluster.jpg"
+            alt=""
+            class="floral-corner floral-bl"
+            data-zone="floral"
+            aria-hidden="true"
+          />
+
+          <!-- Ornamental gold vintage inner border -->
+          <div class="parchment-border" aria-hidden="true">
+            <span class="corner-mark cm-tl"></span>
+            <span class="corner-mark cm-tr"></span>
+            <span class="corner-mark cm-bl"></span>
+            <span class="corner-mark cm-br"></span>
+          </div>
+
+          <!-- Dynamic page surface replaced with realistic 3D page turn -->
+          <article id="page-content" class="page-content" data-zone="paper" aria-live="polite">
+            <div class="page-meta">
+              <span id="chapter-roman" class="chapter-roman"></span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span id="chapter-label" class="chapter-label"></span>
+            </div>
+
+            <h1 id="chapter-title" class="chapter-title"></h1>
+            <div class="title-flourish" aria-hidden="true">
+              <span></span><i>❦</i><span></span>
+            </div>
+
+            <p id="chapter-salutation" class="chapter-salutation"></p>
+            <div id="chapter-body" class="chapter-body" data-zone="paper"></div>
+
+            <!-- Proposal-specific heart question & two options (Chapter 5 only) -->
+            <div id="proposal-panel" class="proposal-panel hidden">
+              <div class="proposal-seal-mini" aria-hidden="true">
+                <img src="./assets/wax_seal.jpg" alt="" />
+              </div>
+              <h2 id="proposal-question" class="proposal-question"></h2>
+              <p id="proposal-subtext" class="proposal-subtext"></p>
+              <div class="proposal-answers">
+                <button id="btn-answer-yes" class="btn-answer-yes" type="button"></button>
+                <button id="btn-answer-time" class="btn-answer-time" type="button"></button>
+              </div>
+            </div>
+
+            <p id="chapter-signature" class="chapter-signature hidden"></p>
+          </article>
+
+          <!-- Paper leaf turning shadow overlay -->
+          <div id="page-turn-overlay" class="page-turn-overlay" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- STRICTLY VISIBLE BACK / NEXT ARROWS ONLY (NO SWIPE NAVIGATION) -->
+      <nav class="chapter-nav" aria-label="Page navigation">
+        <button id="btn-prev" class="nav-arrow-btn" type="button" aria-label="Previous page">
+          <svg class="arrow-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.5 5.5L9 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="btn-prev-label" class="nav-arrow-label"></span>
+        </button>
+
+        <div class="page-indicator" aria-live="polite">
+          <span id="page-counter" class="page-counter"></span>
+          <div id="chapter-dots" class="chapter-dots" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+
+        <button id="btn-next" class="nav-arrow-btn" type="button" aria-label="Next page">
+          <span id="btn-next-label" class="nav-arrow-label"></span>
+          <svg class="arrow-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.5 5.5L15 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SCENE 3: FINAL OUTCOME (YES CELEBRATION / CALM MORE TIME)        -->
+    <!-- ================================================================ -->
+    <section id="scene-outcome" class="scene scene-outcome" aria-live="polite">
+      <div id="outcome-card" class="outcome-card" data-zone="paper">
+        <img
+          src="./assets/floral_cluster.jpg"
+          alt=""
+          class="outcome-floral-top"
+          data-zone="floral"
+          aria-hidden="true"
+        />
+
+        <div class="outcome-crest" aria-hidden="true">
+          <img src="./assets/wax_seal.jpg" alt="" />
+        </div>
+
+        <p id="outcome-kicker" class="outcome-kicker"></p>
+        <h1 id="outcome-title" class="outcome-title"></h1>
+        <div class="title-flourish outcome-flourish" aria-hidden="true">
+          <span></span><i>❦</i><span></span>
+        </div>
+        <p id="outcome-body" class="outcome-body"></p>
+        <p id="outcome-closing" class="outcome-closing"></p>
+
+        <div class="outcome-actions">
+          <button id="btn-share-reply" class="btn-primary-wax btn-share" type="button">
+            <svg class="share-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 8a3 3 0 1 0-2.8-4 3 3 0 0 0 .1 1l-5.7 3.2a3 3 0 1 0 0 5.6l5.7 3.2a3 3 0 1 0 .9-1.7L7.6 12a3 3 0 0 0 0-1.2l5.6-3.2A3 3 0 0 0 15 8z" fill="currentColor" />
+            </svg>
+            <span id="btn-share-label"></span>
+          </button>
+
+          <button id="btn-revisit" class="btn-ghost-vintage" type="button">
+            <span id="btn-revisit-label"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Non-blocking subtle toast notification for share copy confirmation -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Local scripts (zero external CDN dependencies) -->
+  <script src="./js/content.js" defer></script>
+  <script src="./js/audio.js" defer></script>
+  <script src="./js/particles.js" defer></script>
+  <script src="./js/pageCurl.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
