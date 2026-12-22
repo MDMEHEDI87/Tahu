@@ -13,7 +13,8 @@ It features:
 
 ## Project Structure
 
-- `github-pages/` — Complete standalone web app ready for GitHub Pages (`index.html`, `styles/`, `js/`, `assets/`, `fonts/`, `package.json`, `vite.config.js`)
+- `index.html`, `styles/`, `js/`, `assets/`, `fonts/`, `.nojekyll` — Root static site ready for immediate GitHub Pages hosting (`Deploy from a branch → main → / (root)`)
+- `github-pages/` — Identical standalone copy (`package.json`, `vite.config.js`, `.nojekyll`, and all web files)
 - `.github/workflows/deploy.yml` — Automatic GitHub Pages deployment workflow
 - `app/src/main/assets/web/` — Identical copy bundled inside the Android preview wrapper so it runs live inside the mobile emulator with native Share Sheet support
 
@@ -25,13 +26,13 @@ npm install
 npm run dev
 ```
 
-Or serve `github-pages/` with any static server (e.g., `npx serve github-pages` or `python3 -m http.server 8000` inside `github-pages/`). All paths are relative (`./`) and require zero external CDNs.
+Or serve the root folder with any static server (e.g., `npx serve .` or `python3 -m http.server 8000`). All paths are relative (`./`) and require zero external CDNs.
 
 ## Deploying to GitHub Pages
 
-1. Push this repository to GitHub on the `main` branch.
-2. Open your repository **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **GitHub Actions**.
-4. Push to `main` (or trigger the **Deploy Romantic Letter to GitHub Pages** workflow manually). Your site will publish at `https://<your-username>.github.io/<repo-name>/`.
+Both GitHub Pages methods work automatically (root `index.html` and `.nojekyll` prevent GitHub from showing `README.md`):
 
-If you want to host the web folder as a standalone repository, upload the contents of `github-pages/` directly to the root of a new repo and enable **GitHub Pages → Deploy from branch (`main`, `/ (root)`)**.
+- **Option 1 (GitHub Actions — recommended):** Open repository **Settings → Pages → Source**, select **GitHub Actions**, and push to `main`.
+- **Option 2 (Deploy from branch):** Open repository **Settings → Pages → Source**, select **Deploy from a branch**, pick **`main`** and **`/ (root)`**, and click **Save**.
+
+Wait 1–2 minutes and hard-refresh `https://<your-username>.github.io/<repo-name>/`.

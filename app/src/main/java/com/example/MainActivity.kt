@@ -1,10 +1,13 @@
 package com.example
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -59,18 +62,29 @@ class MainActivity : ComponentActivity() {
 }
 
 private class RomanticShareBridge(private val context: Context) {
+  private val mainHandler = Handler(Looper.getMainLooper())
+
   @JavascriptInterface
   fun shareMessage(message: String, title: String) {
     val cleanMessage = message.trim()
     if (cleanMessage.isEmpty()) return
-    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-      type = "text/plain"
-      putExtra(Intent.EXTRA_SUBJECT, title.trim())
-      putExtra(Intent.EXTRA_TEXT, cleanMessage)
+    mainHandler.post {
+      val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, title.trim())
+        putExtra(Intent.EXTRA_TEXT, cleanMessage)
+      }
+      val chooser = Intent.createChooser(
+        sendIntent,
+        title.ifBlank { context.getString(R.string.app_name) },
+      )
+      chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      try {
+        context.startActivity(chooser)
+      } catch (_: ActivityNotFoundException) {
+        // No app available to handle plain-text share intents on this device
+      }
     }
-    val chooser = Intent.createChooser(sendIntent, title.ifBlank { context.getString(R.string.app_name) })
-    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    context.startActivity(chooser)
   }
 }
 
@@ -197,6 +211,7 @@ private fun LetterWebShell(onExitApp: () -> Unit) {
         }
       },
       onRelease = { view ->
+        view.stopLoading()
         view.removeJavascriptInterface("AndroidBridge")
         view.destroy()
         webViewRef = null
