@@ -335,12 +335,22 @@
     bookStage.classList.add("is-curling");
     bookStage.appendChild(wrapper);
 
-    // Subtle real-time curved hand path starting strictly at the bottom-right corner
+    // Natural human-hand variation per turn (always lifts from bottom-right corner)
+    const variants = [
+      { cx: 0.44, cy: 0.22, dur: 860 },
+      { cx: 0.36, cy: 0.32, dur: 790 },
+      { cx: 0.50, cy: 0.16, dur: 920 },
+      { cx: 0.40, cy: 0.27, dur: 830 }
+    ];
+    const nextIdx = ((window.RomanticLetter._lastCurlIdx || 0) + 1 + Math.floor(Math.random() * 2)) % variants.length;
+    window.RomanticLetter._lastCurlIdx = nextIdx;
+    const v = variants[nextIdx];
+
     const pStart = { x: W, y: H };
-    const pControl = { x: W * 0.42, y: H * 0.24 };
+    const pControl = { x: W * v.cx, y: H * v.cy };
     const pEnd = { x: -W * 1.24, y: H * 0.96 };
 
-    const duration = 880;
+    const duration = v.dur;
     const startTs = performance.now();
 
     function cleanup() {

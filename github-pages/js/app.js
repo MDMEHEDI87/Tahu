@@ -222,9 +222,11 @@
     if (state.language === lang) return;
     state.language = lang;
     applyStaticText();
-    // Preserve current chapter, scene, answer, and audio playback
+    // Preserve current chapter, scene, answer, audio playback, and avoid re-animating paragraphs
     if (state.scene === "reading") {
+      els.pageFrame.classList.add("page-instant");
       renderChapter();
+      requestAnimationFrame(() => els.pageFrame.classList.remove("page-instant"));
     } else if (state.scene === "outcome") {
       renderOutcome();
     }
@@ -282,12 +284,6 @@
     // Gentle synthesized paper rustle sound
     if (audio && typeof audio.playPageRustle === "function") {
       audio.playPageRustle();
-    }
-
-    // Subtle sparkle/petal puff rising near the bottom-right lifted corner
-    if (particles && delta > 0) {
-      const r = els.pageFrame.getBoundingClientRect();
-      particles.spawnTouch(r.right - 22, r.bottom - 24, "paper");
     }
 
     window.RomanticLetter.runPageCurl(
@@ -403,11 +399,14 @@
     els.btnShare.addEventListener("click", shareReply);
     els.btnRevisit.addEventListener("click", revisitLetter);
 
-    // Touch & mouse romantic particle effects everywhere (non-blocking)
+    // Touch & mouse romantic particle effects (skip utility/nav buttons to avoid repetitive bursts)
     els.shell.addEventListener("pointerdown", (e) => {
       if (!particles) return;
-      let zone = "open";
       const target = e.target;
+      if (target && target.closest && target.closest(".chapter-nav, .top-bar")) {
+        return;
+      }
+      let zone = "open";
       if (target && target.closest) {
         if (target.closest("[data-zone='floral']")) {
           zone = "floral";

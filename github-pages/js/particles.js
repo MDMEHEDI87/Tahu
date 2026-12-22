@@ -26,6 +26,8 @@
       this.bursts = [];
       this.celebrating = false;
       this.celebrationTimer = 0;
+      this.celebrationElapsed = 0;
+      this.lastTouchStyle = "";
       this.lastFrame = 0;
       this.rafId = null;
 
@@ -53,53 +55,53 @@
 
     seedAmbient() {
       this.ambient = [];
-      // Floating warm dust particles
-      for (let i = 0; i < 18; i++) {
+      // Quiet floating warm dust motes
+      for (let i = 0; i < 10; i++) {
         this.ambient.push({
           kind: "dust",
           x: Math.random() * this.width,
           y: Math.random() * this.height,
-          r: 0.9 + Math.random() * 1.9,
-          vx: (Math.random() - 0.5) * 8,
-          vy: -4 - Math.random() * 7,
+          r: 0.8 + Math.random() * 1.5,
+          vx: (Math.random() - 0.5) * 5,
+          vy: -2.2 - Math.random() * 4.5,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.18 + Math.random() * 0.34
+          alpha: 0.14 + Math.random() * 0.22
         });
       }
-      // Subtle glowing fireflies
-      for (let i = 0; i < 6; i++) {
+      // Subtle occasional fireflies
+      for (let i = 0; i < 3; i++) {
         this.ambient.push({
           kind: "firefly",
           x: Math.random() * this.width,
           y: Math.random() * this.height,
-          r: 2 + Math.random() * 2.2,
-          vx: (Math.random() - 0.5) * 14,
-          vy: (Math.random() - 0.5) * 10,
+          r: 1.8 + Math.random() * 1.6,
+          vx: (Math.random() - 0.5) * 9,
+          vy: (Math.random() - 0.5) * 6,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.45
+          alpha: 0.36
         });
       }
-      // Sparse romantic falling rose petals
-      for (let i = 0; i < 5; i++) {
-        this.ambient.push(this.createAmbientPetal(true));
+      // Very sparse slow-drifting petals with staggered entry
+      for (let i = 0; i < 2; i++) {
+        this.ambient.push(this.createAmbientPetal(i === 0));
       }
     }
 
-    createAmbientPetal(randomY = false) {
+    createAmbientPetal(initial = false) {
       return {
         kind: "ambientPetal",
         x: Math.random() * this.width,
-        y: randomY ? Math.random() * this.height : -20,
-        rx: 4.5 + Math.random() * 4.5,
-        ry: 2.6 + Math.random() * 2.4,
-        vy: 14 + Math.random() * 14,
-        vx: (Math.random() - 0.5) * 10,
-        sway: 12 + Math.random() * 16,
+        y: initial ? Math.random() * (this.height * 0.7) : -40 - Math.random() * 220,
+        rx: 4.5 + Math.random() * 4,
+        ry: 2.5 + Math.random() * 2.2,
+        vy: 9 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 7,
+        sway: 8 + Math.random() * 12,
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.9,
+        vrot: (Math.random() - 0.5) * 0.65,
         color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
-        alpha: 0.46 + Math.random() * 0.28
+        alpha: 0.34 + Math.random() * 0.22
       };
     }
 
@@ -109,98 +111,100 @@
       }
     }
 
+    pickTouchStyle(zone) {
+      const pools = {
+        paper: ["sparkle", "ripple", "heart_whisper"],
+        floral: ["bloom", "petal_pair", "sparkle"],
+        bg: ["petal_pair", "sparkle", "heart_whisper"],
+        open: ["heart_whisper", "bloom", "sparkle", "ripple"]
+      };
+      const choices = pools[zone] || pools.open;
+      const filtered = choices.filter((s) => s !== this.lastTouchStyle);
+      const picked = filtered[Math.floor(Math.random() * filtered.length)] || choices[0];
+      this.lastTouchStyle = picked;
+      return picked;
+    }
+
     spawnTouch(clientX, clientY, zone = "open") {
       const rect = this.canvas.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
+      const style = this.pickTouchStyle(zone);
 
-      if (zone === "paper") {
-        // Golden sparkle constellation + soft warm ring
-        this.bursts.push({
-          kind: "ring", x, y, r: 4, maxR: 28, life: 0, ttl: 0.55, color: "#D6B477"
-        });
-        for (let i = 0; i < 7; i++) {
-          const a = (Math.PI * 2 * i) / 7 + Math.random() * 0.5;
-          const sp = 18 + Math.random() * 34;
+      if (style === "sparkle") {
+        const count = 4 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 14 + Math.random() * 32;
           this.bursts.push({
             kind: "sparkle",
             x, y,
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp - 10,
-            r: 2.2 + Math.random() * 2.6,
+            r: 2 + Math.random() * 2.5,
             rot: Math.random() * Math.PI,
             life: 0,
-            ttl: 0.65 + Math.random() * 0.35,
+            ttl: 0.65 + Math.random() * 0.4,
             color: GOLD_COLORS[Math.floor(Math.random() * GOLD_COLORS.length)]
           });
         }
-      } else if (zone === "floral") {
-        // Tiny blooming flower unfolding petals
-        const petals = 5;
+      } else if (style === "ripple") {
+        this.bursts.push({
+          kind: "ring", x, y, r: 4, maxR: 26 + Math.random() * 14, life: 0, ttl: 0.7, color: "#D6B477"
+        });
+        this.bursts.push({
+          kind: "sparkle", x, y, vx: (Math.random() - 0.5) * 14, vy: -14, r: 3, rot: Math.random(), life: 0, ttl: 0.8, color: "#FFF4DF"
+        });
+      } else if (style === "bloom") {
+        const petals = 4 + Math.floor(Math.random() * 2);
+        const offset = Math.random() * Math.PI;
         for (let i = 0; i < petals; i++) {
-          const a = (Math.PI * 2 * i) / petals + Math.random() * 0.25;
+          const a = offset + (Math.PI * 2 * i) / petals;
           this.bursts.push({
             kind: "bloom",
             x, y,
             angle: a,
             dist: 0,
-            maxDist: 16 + Math.random() * 14,
-            r: 5.5 + Math.random() * 2.5,
+            maxDist: 14 + Math.random() * 12,
+            r: 4.5 + Math.random() * 2.2,
             life: 0,
-            ttl: 1.05,
-            color: PETAL_COLORS[Math.floor(Math.random() * 3)]
+            ttl: 0.95 + Math.random() * 0.25,
+            color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]
           });
         }
-        this.bursts.push({
-          kind: "sparkle", x, y, vx: 0, vy: -8, r: 3.8, rot: 0, life: 0, ttl: 0.9, color: "#FFE7B3"
-        });
-      } else if (zone === "bg") {
-        // Loose rose petals floating outward and drifting down
-        for (let i = 0; i < 5; i++) {
-          const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-          const sp = 28 + Math.random() * 36;
+      } else if (style === "petal_pair") {
+        const count = 2 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < count; i++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+          const sp = 20 + Math.random() * 30;
           this.bursts.push({
             kind: "petal",
             x, y,
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp,
-            rx: 5 + Math.random() * 3.5,
-            ry: 3 + Math.random() * 2,
+            rx: 4.5 + Math.random() * 3,
+            ry: 2.6 + Math.random() * 1.8,
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 3.6,
+            vrot: (Math.random() - 0.5) * 3,
             life: 0,
-            ttl: 1.65 + Math.random() * 0.7,
+            ttl: 1.45 + Math.random() * 0.65,
             color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]
           });
         }
       } else {
-        // Gentle glowing heart-and-light burst
-        for (let i = 0; i < 3; i++) {
+        // Soft single or pair glowing heart floating upward
+        const hearts = Math.random() < 0.5 ? 1 : 2;
+        for (let i = 0; i < hearts; i++) {
           this.bursts.push({
             kind: "heart",
-            x: x + (Math.random() - 0.5) * 16,
-            y: y + (Math.random() - 0.5) * 10,
-            vx: (Math.random() - 0.5) * 26,
-            vy: -36 - Math.random() * 28,
-            size: 6 + Math.random() * 4.5,
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: (Math.random() - 0.5) * 20,
+            vy: -28 - Math.random() * 24,
+            size: 5.5 + Math.random() * 4,
             life: 0,
-            ttl: 1.25 + Math.random() * 0.45,
-            color: i === 0 ? "#E35D77" : i === 1 ? "#F2A0AF" : "#FFE7B3"
-          });
-        }
-        for (let i = 0; i < 5; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const sp = 20 + Math.random() * 32;
-          this.bursts.push({
-            kind: "sparkle",
-            x, y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp - 12,
-            r: 2 + Math.random() * 2.2,
-            rot: Math.random() * Math.PI,
-            life: 0,
-            ttl: 0.75 + Math.random() * 0.3,
-            color: GOLD_COLORS[Math.floor(Math.random() * GOLD_COLORS.length)]
+            ttl: 1.15 + Math.random() * 0.4,
+            color: i === 0 ? "#E35D77" : "#FFE2A6"
           });
         }
       }
@@ -233,22 +237,24 @@
 
     setCelebration(enabled) {
       this.celebrating = enabled;
+      this.celebrationTimer = 0;
+      this.celebrationElapsed = 0;
       if (enabled) {
-        // Initial celebratory bouquet wave
-        for (let i = 0; i < 24; i++) {
+        // Initial celebratory bouquet wave that settles gently afterwards
+        for (let i = 0; i < 20; i++) {
           this.bursts.push({
             kind: i % 3 === 0 ? "heart" : "petal",
             x: Math.random() * this.width,
-            y: -15 - Math.random() * 160,
-            vx: (Math.random() - 0.5) * 28,
-            vy: 42 + Math.random() * 52,
-            rx: 5.5 + Math.random() * 4.5,
-            ry: 3.2 + Math.random() * 2.2,
-            size: 7.5 + Math.random() * 5.5,
+            y: -15 - Math.random() * 180,
+            vx: (Math.random() - 0.5) * 26,
+            vy: 38 + Math.random() * 46,
+            rx: 5 + Math.random() * 4,
+            ry: 3 + Math.random() * 2,
+            size: 7 + Math.random() * 5,
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 2.8,
+            vrot: (Math.random() - 0.5) * 2.5,
             life: 0,
-            ttl: 4.5 + Math.random() * 2.2,
+            ttl: 4.4 + Math.random() * 2.0,
             color: i % 3 === 0 ? (i % 2 === 0 ? "#D93D5C" : "#FFD99B") : PETAL_COLORS[i % PETAL_COLORS.length]
           });
         }
@@ -318,25 +324,27 @@
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.width, this.height);
 
-      // Periodic gentle celebration rain
+      // Celebratory rain gently tapers after the first 5 seconds so it never feels noisy or repetitive
       if (this.celebrating) {
+        this.celebrationElapsed += dt;
         this.celebrationTimer += dt;
-        if (this.celebrationTimer > 0.24) {
+        const interval = this.celebrationElapsed < 4.5 ? 0.55 : 1.45;
+        if (this.celebrationTimer > interval) {
           this.celebrationTimer = 0;
           const isHeart = Math.random() < 0.34;
           this.bursts.push({
             kind: isHeart ? "heart" : "petal",
             x: Math.random() * this.width,
             y: -14,
-            vx: (Math.random() - 0.5) * 20,
-            vy: 38 + Math.random() * 40,
-            rx: 5 + Math.random() * 4,
-            ry: 3 + Math.random() * 2,
-            size: 6.5 + Math.random() * 5,
+            vx: (Math.random() - 0.5) * 18,
+            vy: 30 + Math.random() * 34,
+            rx: 5 + Math.random() * 3.5,
+            ry: 3 + Math.random() * 1.8,
+            size: 6 + Math.random() * 4.5,
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 2.4,
+            vrot: (Math.random() - 0.5) * 2.0,
             life: 0,
-            ttl: 5.5 + Math.random() * 2,
+            ttl: 5.2 + Math.random() * 2,
             color: isHeart ? (Math.random() < 0.5 ? "#E35D77" : "#FFE2A6") : PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]
           });
           this.capBursts();

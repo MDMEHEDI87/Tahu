@@ -148,14 +148,13 @@ html, body {
     radial-gradient(circle at 50% 52%, rgba(214, 180, 119, 0.08), transparent 60%);
   pointer-events: none;
   z-index: 2;
-  animation: candleBreath 5.2s ease-in-out infinite;
+  animation: candleBreath 11s ease-in-out infinite;
 }
 
 @keyframes candleBreath {
-  0%, 100% { opacity: 0.72; transform: scale(1); }
-  28% { opacity: 0.96; transform: scale(1.02); }
-  54% { opacity: 0.78; transform: scale(0.99); }
-  78% { opacity: 1; transform: scale(1.015); }
+  0%, 100% { opacity: 0.84; }
+  37% { opacity: 0.94; }
+  68% { opacity: 0.88; }
 }
 
 .light-rays {
@@ -289,16 +288,10 @@ html, body {
 #btn-audio-play.playing::after {
   content: "";
   position: absolute;
-  inset: 5px;
+  inset: 4px;
   border-radius: 999px;
-  border: 1px solid rgba(214, 180, 119, 0.45);
-  animation: pulseRing 2.6s ease-out infinite;
+  border: 1px solid rgba(214, 180, 119, 0.42);
   pointer-events: none;
-}
-
-@keyframes pulseRing {
-  0% { transform: scale(0.9); opacity: 0.7; }
-  100% { transform: scale(1.22); opacity: 0; }
 }
 
 #btn-audio-mute .icon-vol-off { display: none; }
@@ -384,7 +377,7 @@ html, body {
   padding: 0;
   cursor: pointer;
   transform-style: preserve-3d;
-  animation: gentleFloat 5.6s ease-in-out infinite;
+  animation: gentleFloat 9.5s ease-in-out infinite;
   transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease;
 }
 
@@ -395,8 +388,8 @@ html, body {
 }
 
 @keyframes gentleFloat {
-  0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
-  50% { transform: translateY(-6px) rotate(0.6deg); }
+  0%, 100% { transform: translateY(0px) rotate(-0.2deg); }
+  50% { transform: translateY(-2.5px) rotate(0.2deg); }
 }
 
 .envelope-wrapper.is-opening {
